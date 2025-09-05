@@ -1,0 +1,69 @@
+package pages
+
+import "fmt"
+import "github.com/gopteran/aerie/templates/layout"
+import "github.com/gopteran/aerie/templates/components"
+
+templ Dashboard(user *components.User, stats *SystemStats) {
+	@layout.Base("Dashboard") {
+		@components.Navbar(user)
+		<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+			<div class="px-4 py-6 sm:px-0">
+				<h1 class="text-3xl font-bold text-gray-900 mb-8">Dashboard</h1>
+				
+				<!-- Stats Grid -->
+				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+					@StatCard("CPU Usage", stats.CPUUsage, "%", "bg-blue-500")
+					@StatCard("Memory Usage", stats.MemoryUsage, "%", "bg-green-500")
+					@StatCard("Disk Usage", stats.DiskUsage, "%", "bg-yellow-500")
+					@StatCard("Connections", float64(stats.Connections), "", "bg-purple-500")
+				</div>
+
+				<!-- Quick Actions -->
+				<div class="bg-white overflow-hidden shadow rounded-lg">
+					<div class="px-4 py-5 sm:p-6">
+						<h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Quick Actions</h3>
+						<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+							<a href="/users/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-center">
+								Add User
+							</a>
+							<a href="/pki/generate" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-center">
+								Generate Certificate
+							</a>
+							<a href="/system/restart" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-center">
+								Restart System
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}
+
+templ StatCard(title string, value float64, unit string, colorClass string) {
+	<div class="bg-white overflow-hidden shadow rounded-lg">
+		<div class="p-5">
+			<div class="flex items-center">
+				<div class="flex-shrink-0">
+					<div class={ "w-8 h-8 rounded-md", colorClass }></div>
+				</div>
+				<div class="ml-5 w-0 flex-1">
+					<dl>
+						<dt class="text-sm font-medium text-gray-500 truncate">{ title }</dt>
+						<dd class="text-lg font-medium text-gray-900">
+							{ fmt.Sprintf("%.1f%s", value, unit) }
+						</dd>
+					</dl>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+type SystemStats struct {
+	CPUUsage    float64
+	MemoryUsage float64
+	DiskUsage   float64
+	Connections int
+}

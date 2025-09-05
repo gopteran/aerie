@@ -1,0 +1,38 @@
+# Aerie Control Panel Configuration
+
+server:
+  port: 8080
+  host: "0.0.0.0"
+  read_timeout: 30
+  write_timeout: 30
+  tls_enabled: false
+  cert_file: "pki/certs/server.crt"
+  key_file: "pki/keys/server.key"
+
+database:
+  driver: "postgres"
+  host: "localhost"
+  port: 5432
+  database: "aerie"
+  username: "aerie"
+  password: "aerie_password"
+  ssl_mode: "disable"
+
+pki:
+  cert_dir: "pki/certs"
+  key_dir: "pki/keys"
+  ca_file: "pki/certs/ca.crt"
+  valid_days: 365
+  key_size: 2048
+  auto_renew: true
+
+auth:
+  jwt_secret: "your-super-secret-jwt-key-change-this-in-production"
+  session_secret: "your-super-secret-session-key-change-this-in-production"
+  token_expiry: 3600  # 1 hour in seconds
+  bcrypt_cost: 12
+
+logging:
+  level: "info"  # debug, info, warn, error
+  format: "json"  # json, text
+  output: "stdout"  # stdout, stderr, file path

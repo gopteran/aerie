@@ -1,0 +1,41 @@
+package components
+
+templ Navbar(user *User) {
+	<nav class="bg-blue-600 text-white shadow-lg">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="flex justify-between h-16">
+				<div class="flex items-center">
+					<div class="flex-shrink-0">
+						<h1 class="text-xl font-bold">Aerie</h1>
+					</div>
+					<div class="hidden md:block">
+						<div class="ml-10 flex items-baseline space-x-4">
+							<a href="/" class="hover:bg-blue-700 px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+							<a href="/users" class="hover:bg-blue-700 px-3 py-2 rounded-md text-sm font-medium">Users</a>
+							<a href="/system" class="hover:bg-blue-700 px-3 py-2 rounded-md text-sm font-medium">System</a>
+							<a href="/pki" class="hover:bg-blue-700 px-3 py-2 rounded-md text-sm font-medium">PKI</a>
+							<a href="/files" class="hover:bg-blue-700 px-3 py-2 rounded-md text-sm font-medium">Files</a>
+						</div>
+					</div>
+				</div>
+				<div class="flex items-center">
+					if user != nil {
+						<div class="flex items-center space-x-4">
+							<span class="text-sm">Welcome, { user.Username }</span>
+							<a href="/logout" class="bg-blue-700 hover:bg-blue-800 px-3 py-2 rounded-md text-sm font-medium">Logout</a>
+						</div>
+					} else {
+						<a href="/login" class="bg-blue-700 hover:bg-blue-800 px-3 py-2 rounded-md text-sm font-medium">Login</a>
+					}
+				</div>
+			</div>
+		</div>
+	</nav>
+}
+
+type User struct {
+	ID       string
+	Username string
+	Email    string
+	Role     string
+}
