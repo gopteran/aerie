@@ -100,7 +100,7 @@ func Load(configPath string) (*Config, error) {
 
 	// Load from file if it exists
 	if _, err := os.Stat(configPath); err == nil {
-		data, err := os.ReadFile(configPath)
+		data, err := os.ReadFile(configPath) // #nosec G304 -- path is chosen by the operator via -config
 		if err != nil {
 			return nil, fmt.Errorf("failed to read config file: %w", err)
 		}
@@ -158,10 +158,10 @@ func (c *Config) validate() error {
 	}
 
 	// Ensure PKI directories exist
-	if err := os.MkdirAll(c.PKI.CertDir, 0755); err != nil {
+	if err := os.MkdirAll(c.PKI.CertDir, 0750); err != nil {
 		return fmt.Errorf("failed to create cert directory: %w", err)
 	}
-	if err := os.MkdirAll(c.PKI.KeyDir, 0755); err != nil {
+	if err := os.MkdirAll(c.PKI.KeyDir, 0750); err != nil {
 		return fmt.Errorf("failed to create key directory: %w", err)
 	}
 
