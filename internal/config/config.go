@@ -126,9 +126,6 @@ func (c *Config) overrideWithEnv() {
 	if host := os.Getenv("SERVER_HOST"); host != "" {
 		c.Server.Host = host
 	}
-	if port := os.Getenv("SERVER_PORT"); port != "" {
-		// Parse port if needed
-	}
 	if dbHost := os.Getenv("DB_HOST"); dbHost != "" {
 		c.Database.Host = dbHost
 	}

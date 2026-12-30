@@ -39,19 +39,13 @@ func Security() gin.HandlerFunc {
 // Auth middleware validates JWT tokens
 func Auth(authService services.AuthService) gin.HandlerFunc {
 	return gin.HandlerFunc(func(c *gin.Context) {
-		token := c.GetHeader("Authorization")
-		if token == "" {
+		if c.GetHeader("Authorization") == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Authorization header required"})
 			c.Abort()
 			return
 		}
 
-		// Remove "Bearer " prefix if present
-		if len(token) > 7 && token[:7] == "Bearer " {
-			token = token[7:]
-		}
-
-		// TODO: Validate token using authService
+		// TODO: Strip the "Bearer " prefix and validate the token using authService
 		// user, err := authService.ValidateToken(token)
 		// if err != nil {
 		//     c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
