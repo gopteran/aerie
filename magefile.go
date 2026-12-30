@@ -400,7 +400,7 @@ func Security() error {
 	// Check if gosec is installed
 	if err := sh.Run("gosec", "-version"); err != nil {
 		fmt.Println("Installing gosec...")
-		if err := sh.Run("go", "install", "github.com/securecodewarrior/gosec/v2/cmd/gosec@latest"); err != nil {
+		if err := sh.Run("go", "install", "github.com/securego/gosec/v2/cmd/gosec@latest"); err != nil {
 			return fmt.Errorf("failed to install gosec: %w", err)
 		}
 	}
@@ -425,7 +425,7 @@ func InstallTools() error {
 	tools := []string{
 		"github.com/air-verse/air@latest",
 		"github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
-		"github.com/securecodewarrior/gosec/v2/cmd/gosec@latest",
+		"github.com/securego/gosec/v2/cmd/gosec@latest",
 		"github.com/magefile/mage@latest",
 		"github.com/a-h/templ/cmd/templ@latest",
 	}
@@ -484,7 +484,7 @@ func Install() error {
 	tools := []string{
 		"github.com/air-verse/air@latest",
 		"github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
-		"github.com/securecodewarrior/gosec/v2/cmd/gosec@latest",
+		"github.com/securego/gosec/v2/cmd/gosec@latest",
 		"github.com/magefile/mage@latest",
 	}
 
