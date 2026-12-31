@@ -66,8 +66,9 @@ func main() {
 
 	// Start server
 	server := &http.Server{
-		Addr:    fmt.Sprintf(":%d", cfg.Server.Port),
-		Handler: application.Router(),
+		Addr:              fmt.Sprintf(":%d", cfg.Server.Port),
+		Handler:           application.Router(),
+		ReadHeaderTimeout: time.Duration(cfg.Server.ReadTimeout) * time.Second,
 	}
 
 	// Graceful shutdown

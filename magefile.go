@@ -311,7 +311,7 @@ func (Templates) Generate() error {
 	// Check if templ is installed
 	if err := sh.Run("templ", "version"); err != nil {
 		fmt.Println("Installing templ...")
-		if err := sh.Run("go", "install", "github.com/a-h/templ/cmd/templ@latest"); err != nil {
+		if err := sh.Run("go", "install", "github.com/a-h/templ/cmd/templ@v0.3.943"); err != nil {
 			return fmt.Errorf("failed to install templ: %w", err)
 		}
 	}
@@ -326,7 +326,7 @@ func (Templates) Watch() error {
 	// Check if templ is installed
 	if err := sh.Run("templ", "version"); err != nil {
 		fmt.Println("Installing templ...")
-		if err := sh.Run("go", "install", "github.com/a-h/templ/cmd/templ@latest"); err != nil {
+		if err := sh.Run("go", "install", "github.com/a-h/templ/cmd/templ@v0.3.943"); err != nil {
 			return fmt.Errorf("failed to install templ: %w", err)
 		}
 	}
@@ -400,7 +400,7 @@ func Security() error {
 	// Check if gosec is installed
 	if err := sh.Run("gosec", "-version"); err != nil {
 		fmt.Println("Installing gosec...")
-		if err := sh.Run("go", "install", "github.com/securecodewarrior/gosec/v2/cmd/gosec@latest"); err != nil {
+		if err := sh.Run("go", "install", "github.com/securego/gosec/v2/cmd/gosec@v2.29.0"); err != nil {
 			return fmt.Errorf("failed to install gosec: %w", err)
 		}
 	}
@@ -425,9 +425,9 @@ func InstallTools() error {
 	tools := []string{
 		"github.com/air-verse/air@latest",
 		"github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
-		"github.com/securecodewarrior/gosec/v2/cmd/gosec@latest",
+		"github.com/securego/gosec/v2/cmd/gosec@v2.29.0",
 		"github.com/magefile/mage@latest",
-		"github.com/a-h/templ/cmd/templ@latest",
+		"github.com/a-h/templ/cmd/templ@v0.3.943",
 	}
 
 	for _, tool := range tools {
@@ -447,7 +447,7 @@ func Install() error {
 	// First, install essential Go tools needed for template generation
 	fmt.Println("Installing essential Go tools...")
 	essentialTools := []string{
-		"github.com/a-h/templ/cmd/templ@latest",
+		"github.com/a-h/templ/cmd/templ@v0.3.943",
 	}
 
 	for _, tool := range essentialTools {
@@ -484,7 +484,7 @@ func Install() error {
 	tools := []string{
 		"github.com/air-verse/air@latest",
 		"github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
-		"github.com/securecodewarrior/gosec/v2/cmd/gosec@latest",
+		"github.com/securego/gosec/v2/cmd/gosec@v2.29.0",
 		"github.com/magefile/mage@latest",
 	}
 

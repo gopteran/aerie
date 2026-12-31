@@ -33,12 +33,16 @@ func (h *TemplateHandler) Dashboard(c *gin.Context) {
 	}
 
 	component := pages.Dashboard(user, stats)
-	component.Render(c.Request.Context(), c.Writer)
+	if err := component.Render(c.Request.Context(), c.Writer); err != nil {
+		_ = c.Error(err)
+	}
 }
 
 // Login renders the login page
 func (h *TemplateHandler) Login(c *gin.Context) {
 	errorMsg := c.Query("error")
 	component := pages.Login(errorMsg)
-	component.Render(c.Request.Context(), c.Writer)
+	if err := component.Render(c.Request.Context(), c.Writer); err != nil {
+		_ = c.Error(err)
+	}
 }
