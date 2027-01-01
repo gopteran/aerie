@@ -7,7 +7,7 @@ type Certificate struct {
 	KeyPath  string
 	CAPath   string
 	// The server node to connect to.
-	Node     string
+	Node string
 	// Whether to skip server certificate verification.
 	// Only for first time registration.
 	SkipVerify bool

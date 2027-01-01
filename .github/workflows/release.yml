@@ -20,7 +20,7 @@ jobs:
         go-version: '1.26'
 
     - name: Install Mage
-      run: go install github.com/magefile/mage@latest
+      run: go install github.com/magefile/mage@v1.17.2
 
     - name: Install dependencies
       run: mage deps

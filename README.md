@@ -29,7 +29,7 @@ Just as an aerie offers a high, secure vantage point for birds to watch over the
 
 1. **Install Mage** (if not already installed):
    ```bash
-   go install github.com/magefile/mage@latest
+   go install github.com/magefile/mage@v1.17.2
    ```
 
 2. **Clone and setup**:
@@ -55,6 +55,7 @@ mage clean                 # Clean build artifacts
 
 # Development
 mage dev:server            # Start development server with hot reload
+mage setup                 # Alias of dev:setup
 mage dev:setup             # Setup development environment
 
 # Database
@@ -73,12 +74,14 @@ mage templates:watch       # Watch templates and regenerate on changes
 mage templates:buildCSS    # Build CSS with Tailwind
 
 # Testing and Quality
+mage test                  # Alias of test:all
 mage test:all              # Run all tests
 mage test:coverage         # Run tests with coverage
 mage test:bench            # Run benchmarks
 mage test:coverageHTML     # Generate HTML coverage report
 mage lint                  # Lint code
-mage fmt                   # Format code
+mage fmt                   # Format code (rewrites files)
+mage fmtCheck              # Fail if code is not formatted
 mage security              # Run security scan
 mage check                 # Run all quality checks
 

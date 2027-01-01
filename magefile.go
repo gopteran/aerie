@@ -22,6 +22,21 @@ const (
 	assetsDir    = "./assets"
 )
 
+// Pinned tool versions. Never use @latest: it breaks builds without a code change.
+const (
+	airPkg      = "github.com/air-verse/air@v1.69.0"
+	golangciPkg = "github.com/golangci/golangci-lint/cmd/golangci-lint@v1.64.8"
+	gosecPkg    = "github.com/securego/gosec/v2/cmd/gosec@v2.29.0"
+	magePkg     = "github.com/magefile/mage@v1.17.2"
+	templPkg    = "github.com/a-h/templ/cmd/templ@v0.3.943"
+)
+
+// Aliases are the short names for the most used targets.
+var Aliases = map[string]interface{}{
+	"test":  Test.All,
+	"setup": Dev.Setup,
+}
+
 // Build namespace contains build-related targets
 type Build mg.Namespace
 
@@ -179,7 +194,7 @@ func (Dev) Server() error {
 	// Check if air is installed
 	if err := sh.Run("air", "-v"); err != nil {
 		fmt.Println("Installing air for hot reload...")
-		if err := sh.Run("go", "install", "github.com/air-verse/air@latest"); err != nil {
+		if err := sh.Run("go", "install", airPkg); err != nil {
 			return fmt.Errorf("failed to install air: %w", err)
 		}
 	}
@@ -312,7 +327,7 @@ func (Templates) Generate() error {
 	// Check if templ is installed
 	if err := sh.Run("templ", "version"); err != nil {
 		fmt.Println("Installing templ...")
-		if err := sh.Run("go", "install", "github.com/a-h/templ/cmd/templ@v0.3.943"); err != nil {
+		if err := sh.Run("go", "install", templPkg); err != nil {
 			return fmt.Errorf("failed to install templ: %w", err)
 		}
 	}
@@ -327,7 +342,7 @@ func (Templates) Watch() error {
 	// Check if templ is installed
 	if err := sh.Run("templ", "version"); err != nil {
 		fmt.Println("Installing templ...")
-		if err := sh.Run("go", "install", "github.com/a-h/templ/cmd/templ@v0.3.943"); err != nil {
+		if err := sh.Run("go", "install", templPkg); err != nil {
 			return fmt.Errorf("failed to install templ: %w", err)
 		}
 	}
@@ -409,7 +424,7 @@ func Lint() error {
 	// Check if golangci-lint is installed
 	if err := sh.Run("golangci-lint", "--version"); err != nil {
 		fmt.Println("Installing golangci-lint...")
-		if err := sh.Run("go", "install", "github.com/golangci/golangci-lint/cmd/golangci-lint@latest"); err != nil {
+		if err := sh.Run("go", "install", golangciPkg); err != nil {
 			return fmt.Errorf("failed to install golangci-lint: %w", err)
 		}
 	}
@@ -423,6 +438,18 @@ func Fmt() error {
 	return sh.RunV("go", "fmt", "./...")
 }
 
+// FmtCheck fails when a Go file is not formatted. It never changes files.
+func FmtCheck() error {
+	out, err := sh.Output("gofmt", "-l", ".")
+	if err != nil {
+		return err
+	}
+	if out != "" {
+		return fmt.Errorf("these files are not formatted, run `mage fmt`:\n%s", out)
+	}
+	return nil
+}
+
 // Security scan
 func Security() error {
 	fmt.Println("Running security scan...")
@@ -430,7 +457,7 @@ func Security() error {
 	// Check if gosec is installed
 	if err := sh.Run("gosec", "-version"); err != nil {
 		fmt.Println("Installing gosec...")
-		if err := sh.Run("go", "install", "github.com/securego/gosec/v2/cmd/gosec@v2.29.0"); err != nil {
+		if err := sh.Run("go", "install", gosecPkg); err != nil {
 			return fmt.Errorf("failed to install gosec: %w", err)
 		}
 	}
@@ -438,13 +465,11 @@ func Security() error {
 	return sh.RunV("gosec", "./...")
 }
 
-// Check code quality (lint + security + tests)
+// Check code quality (format check + lint + security + tests). Fails on the
+// first problem and never rewrites files; use `mage fmt` to fix formatting.
 func Check() error {
 	fmt.Println("Running code quality checks...")
-	mg.Deps(Fmt)
-	mg.Deps(Lint)
-	mg.Deps(Security)
-	mg.Deps(Test.All)
+	mg.SerialDeps(FmtCheck, Lint, Security, Test.All)
 	return nil
 }
 
@@ -453,11 +478,11 @@ func InstallTools() error {
 	fmt.Println("Installing development tools...")
 
 	tools := []string{
-		"github.com/air-verse/air@latest",
-		"github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
-		"github.com/securego/gosec/v2/cmd/gosec@v2.29.0",
-		"github.com/magefile/mage@latest",
-		"github.com/a-h/templ/cmd/templ@v0.3.943",
+		airPkg,
+		golangciPkg,
+		gosecPkg,
+		magePkg,
+		templPkg,
 	}
 
 	for _, tool := range tools {
@@ -477,7 +502,7 @@ func Install() error {
 	// First, install essential Go tools needed for template generation
 	fmt.Println("Installing essential Go tools...")
 	essentialTools := []string{
-		"github.com/a-h/templ/cmd/templ@v0.3.943",
+		templPkg,
 	}
 
 	for _, tool := range essentialTools {
@@ -512,10 +537,10 @@ func Install() error {
 	// Install remaining Go development tools
 	fmt.Println("Installing remaining Go development tools...")
 	tools := []string{
-		"github.com/air-verse/air@latest",
-		"github.com/golangci/golangci-lint/cmd/golangci-lint@latest",
-		"github.com/securego/gosec/v2/cmd/gosec@v2.29.0",
-		"github.com/magefile/mage@latest",
+		airPkg,
+		golangciPkg,
+		gosecPkg,
+		magePkg,
 	}
 
 	for _, tool := range tools {
