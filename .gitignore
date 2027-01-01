@@ -95,3 +95,4 @@ jspm_packages/
 # Config files with secrets
 config.local.yaml
 config.production.yaml
+/public/css/output.css
