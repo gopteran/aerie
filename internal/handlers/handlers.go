@@ -14,6 +14,7 @@ type Handlers struct {
 	Files     *FileHandler
 	WebSocket *WebSocketHandler
 	Templates *TemplateHandler
+	Servers   *ServerHandler
 }
 
 // New creates a new handlers instance
@@ -27,5 +28,6 @@ func New(services *services.Services) *Handlers {
 		Files:     NewFileHandler(services.Files),
 		WebSocket: NewWebSocketHandler(services.WebSocket),
 		Templates: NewTemplateHandler(),
+		Servers:   NewServerHandler(services.Servers),
 	}
 }
