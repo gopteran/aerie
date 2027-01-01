@@ -1,6 +1,8 @@
 package services
 
 import (
+	"time"
+
 	"github.com/gopteran/aerie/internal/config"
 )
 
@@ -12,6 +14,8 @@ type Services struct {
 	PKI       PKIService
 	Files     FileService
 	WebSocket WebSocketService
+	// Servers is nil when no remora daemon is configured.
+	Servers ServerService
 }
 
 // New creates a new services instance
@@ -22,6 +26,14 @@ func New(cfg *config.Config) (*Services, error) {
 
 	services := &Services{
 		// TODO: Initialize services with dependencies
+	}
+
+	if cfg.Remora.BaseURL != "" {
+		client, err := NewRemoraClient(cfg.Remora.BaseURL, cfg.Remora.Token, time.Duration(cfg.Remora.Timeout)*time.Second)
+		if err != nil {
+			return nil, err
+		}
+		services.Servers = client
 	}
 
 	return services, nil
