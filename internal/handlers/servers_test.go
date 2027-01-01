@@ -25,8 +25,15 @@ func (s stubServers) Logs(context.Context, string, int) ([]string, error) {
 }
 
 func serve(h *ServerHandler, method, path, body string) *httptest.ResponseRecorder {
+	return serveAs(h, true, method, path, body)
+}
+
+func serveAs(h *ServerHandler, authed bool, method, path, body string) *httptest.ResponseRecorder {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
+	if authed {
+		r.Use(func(c *gin.Context) { c.Set("user", "test") })
+	}
 	r.GET("/servers", h.List)
 	r.POST("/servers", h.Create)
 	r.POST("/servers/:uuid/power", h.Power)
@@ -97,6 +104,20 @@ func TestServerHandlerTranslatesDaemonErrors(t *testing.T) {
 		}
 		if daemonStatus == 500 && strings.Contains(w.Body.String(), "from daemon") {
 			t.Errorf("daemon 500 text leaked: %s", w.Body)
+		}
+	}
+}
+
+func TestServerHandlerFailsClosedWithoutUser(t *testing.T) {
+	h := NewServerHandler(stubServers{})
+	for _, c := range []struct{ method, path, body string }{
+		{"GET", "/servers", ""},
+		{"POST", "/servers", `{"uuid":"u"}`},
+		{"POST", "/servers/u/power", `{"action":"kill"}`},
+		{"GET", "/servers/u/logs", ""},
+	} {
+		if w := serveAs(h, false, c.method, c.path, c.body); w.Code != http.StatusServiceUnavailable {
+			t.Errorf("%s %s = %d, want 503", c.method, c.path, w.Code)
 		}
 	}
 }

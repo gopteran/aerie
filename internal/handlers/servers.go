@@ -20,7 +20,14 @@ func NewServerHandler(servers services.ServerService) *ServerHandler {
 	return &ServerHandler{servers: servers}
 }
 
+// ready fails closed: middleware.Auth does not validate tokens yet and never
+// sets "user", so these routes refuse until real authentication puts one in
+// the context.
 func (h *ServerHandler) ready(c *gin.Context) bool {
+	if _, ok := c.Get("user"); !ok {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "server management disabled: authentication not implemented"})
+		return false
+	}
 	if h.servers == nil {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "no remora daemon configured"})
 		return false
