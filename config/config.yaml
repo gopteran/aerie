@@ -32,6 +32,11 @@ auth:
   token_expiry: 3600  # 1 hour in seconds
   bcrypt_cost: 12
 
+remora:
+  base_url: ""  # e.g. "https://node1:8443"; empty disables /api/v1/servers
+  token: ""     # or REMORA_TOKEN
+  timeout: 15   # seconds
+
 logging:
   level: "info"  # debug, info, warn, error
   format: "json"  # json, text

@@ -118,6 +118,15 @@ func (a *App) setupRouter() {
 				pki.POST("/certificates/:id/renew", a.handlers.PKI.RenewCertificate)
 			}
 
+			// Servers on the remora daemon
+			servers := protected.Group("/servers")
+			{
+				servers.GET("", a.handlers.Servers.List)
+				servers.POST("", a.handlers.Servers.Create)
+				servers.POST("/:uuid/power", a.handlers.Servers.Power)
+				servers.GET("/:uuid/logs", a.handlers.Servers.Logs)
+			}
+
 			// File management
 			files := protected.Group("/files")
 			{

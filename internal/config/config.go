@@ -14,6 +14,15 @@ type Config struct {
 	PKI      PKIConfig      `yaml:"pki"`
 	Auth     AuthConfig     `yaml:"auth"`
 	Logging  LoggingConfig  `yaml:"logging"`
+	Remora   RemoraConfig   `yaml:"remora"`
+}
+
+// RemoraConfig describes the remora daemon aerie manages servers on.
+// Leave BaseURL empty to disable the server endpoints.
+type RemoraConfig struct {
+	BaseURL string `yaml:"base_url"`
+	Token   string `yaml:"token"`
+	Timeout int    `yaml:"timeout"` // seconds
 }
 
 // ServerConfig contains server-related configuration
@@ -91,6 +100,7 @@ func Load(configPath string) (*Config, error) {
 			TokenExpiry: 3600, // 1 hour
 			BCryptCost:  12,
 		},
+		Remora: RemoraConfig{Timeout: 15},
 		Logging: LoggingConfig{
 			Level:  "info",
 			Format: "json",
@@ -137,6 +147,12 @@ func (c *Config) overrideWithEnv() {
 	}
 	if dbPass := os.Getenv("DB_PASSWORD"); dbPass != "" {
 		c.Database.Password = dbPass
+	}
+	if v := os.Getenv("REMORA_URL"); v != "" {
+		c.Remora.BaseURL = v
+	}
+	if v := os.Getenv("REMORA_TOKEN"); v != "" {
+		c.Remora.Token = v
 	}
 	if jwtSecret := os.Getenv("JWT_SECRET"); jwtSecret != "" {
 		c.Auth.JWTSecret = jwtSecret
