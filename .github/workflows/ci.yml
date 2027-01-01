@@ -54,7 +54,7 @@ jobs:
       run: mage security
 
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v3
+      uses: codecov/codecov-action@v7
       with:
         file: ./coverage.out
 
@@ -91,16 +91,16 @@ jobs:
         go-version: '1.26'
 
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '22'
         cache: 'npm'
 
     - name: Install Mage
       run: go install github.com/magefile/mage@latest
 
     - name: Install CSS dependencies
-      run: npm install
+      run: npm ci
 
     - name: Generate templates
       run: mage templates:generate

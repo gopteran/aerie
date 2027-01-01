@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 
 	"github.com/magefile/mage/mg"
@@ -199,7 +200,7 @@ func (Dev) Setup() error {
 	// Build CSS
 	templates := Templates{}
 	if err := templates.BuildCSS(); err != nil {
-		fmt.Printf("Warning: failed to build CSS: %v\n", err)
+		return fmt.Errorf("failed to build CSS: %w", err)
 	}
 
 	// Generate PKI certificates
@@ -338,13 +339,42 @@ func (Templates) Watch() error {
 func (Templates) BuildCSS() error {
 	fmt.Println("Building CSS...")
 
-	// Check if tailwindcss is available
-	if err := sh.Run("npx", "tailwindcss", "--help"); err != nil {
-		fmt.Println("Tailwind CSS not found, skipping CSS build...")
-		return nil
+	// Tailwind 4 ships its CLI as @tailwindcss/cli. Fail loudly when it is
+	// missing instead of silently producing no CSS.
+	if err := sh.Run("npx", "--no-install", "tailwindcss", "--help"); err != nil {
+		return fmt.Errorf("tailwindcss CLI not found (run `npm ci` first): %w", err)
 	}
 
-	return sh.RunV("npx", "tailwindcss", "-i", "./assets/css/input.css", "-o", "./public/css/output.css", "--minify")
+	out := filepath.Join(publicDir, "css", "output.css")
+	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+		return err
+	}
+	_ = os.Remove(out)
+	if err := sh.RunV("npx", "--no-install", "tailwindcss", "-i", "./assets/css/input.css", "-o", out, "--minify"); err != nil {
+		return fmt.Errorf("tailwind build failed: %w", err)
+	}
+
+	css, err := os.ReadFile(out)
+	if err != nil {
+		return fmt.Errorf("CSS build produced no %s: %w", out, err)
+	}
+	if len(css) == 0 {
+		return fmt.Errorf("CSS build produced an empty %s", out)
+	}
+	// Custom classes and colors must end up in the output wherever templates use them.
+	sources, err := templateSources()
+	if err != nil {
+		return err
+	}
+	for _, token := range []string{"btn-primary", "card", "aerie-500"} {
+		if usesToken(sources, token) && !strings.Contains(string(css), token) {
+			return fmt.Errorf("CSS build output lacks %q, which the templates use", token)
+		}
+	}
+	if !strings.Contains(string(css), "min-h-screen") && usesToken(sources, "min-h-screen") {
+		return fmt.Errorf("CSS build output lacks generated utilities")
+	}
+	return nil
 }
 
 // Run all tests
@@ -499,7 +529,7 @@ func Install() error {
 	// Build CSS
 	fmt.Println("Building CSS...")
 	if err := templates.BuildCSS(); err != nil {
-		fmt.Printf("Warning: failed to build CSS: %v\n", err)
+		return fmt.Errorf("failed to build CSS: %w", err)
 	}
 
 	fmt.Println("Installation complete! You can now run 'mage dev:setup' to set up the development environment.")
@@ -536,4 +566,39 @@ func getBuildTime() string {
 
 func isWindows() bool {
 	return runtime.GOOS == "windows"
+}
+
+// templateSources returns the contents of the files Tailwind scans for classes.
+func templateSources() ([]string, error) {
+	var out []string
+	for _, root := range []string{"templates", "assets/js"} {
+		err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			if ext := filepath.Ext(path); ext != ".templ" && ext != ".js" {
+				return nil
+			}
+			b, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			out = append(out, string(b))
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// usesToken reports whether token appears in any source.
+func usesToken(sources []string, token string) bool {
+	for _, s := range sources {
+		if strings.Contains(s, token) {
+			return true
+		}
+	}
+	return false
 }
